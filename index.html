@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Sender</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+        <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">Send SMS</h1>
+        <form id="smsForm" class="mb-4">
+            <div class="mb-4">
+                <label for="numbers" class="block text-gray-700 text-sm font-bold mb-2">Recipient Numbers (comma-separated):</label>
+                <input type="text" id="numbers" name="numbers" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder="e.g., 88016xxxxxxxx,88019xxxxxxxx" required>
+            </div>
+            <div class="mb-6">
+                <label for="message" class="block text-gray-700 text-sm font-bold mb-2">Message:</label>
+                <textarea id="message" name="message" rows="5" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder="Your message here..." required></textarea>
+            </div>
+            <div class="flex items-center justify-between">
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full">
+                    Send SMS
+                </button>
+            </div>
+        </form>
+        <div id="response" class="mt-6 text-center text-sm">
+            <!-- Server response will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('smsForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent default form submission
+
+            const form = event.target;
+            const formData = new FormData(form);
+            const responseDiv = document.getElementById('response');
+
+            responseDiv.innerHTML = '<p class="text-blue-500">Sending SMS...</p>';
+
+            try {
+                const response = await fetch('send_sms.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json(); // Expecting JSON response
+
+                if (result.success) {
+                    responseDiv.innerHTML = `<p class="text-green-500">SMS Sent Successfully!</p><p class="text-gray-700">API Response: ${result.apiResponse}</p>`;
+                    form.reset(); // Clear the form on success
+                } else {
+                    responseDiv.innerHTML = `<p class="text-red-500">Failed to Send SMS.</p><p class="text-red-700">Error: ${result.error || 'Unknown error'}</p>`;
+                }
+
+            } catch (error) {
+                console.error('Error sending SMS:', error);
+                responseDiv.innerHTML = `<p class="text-red-500">An error occurred: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
